@@ -1,0 +1,24 @@
+<svg viewBox="0 0 256 256" width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="e1_bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E2530"/>
+      <stop offset="100%" stop-color="#10141B"/>
+    </linearGradient>
+    <filter id="e1_glow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#e1_bg)"/>
+  <rect x="5" y="5" width="246" height="246" rx="51" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="2.5"/>
+  <!-- Unchosen branch -->
+  <path d="M128 200 L128 134 C128 108 106 95 76 73" fill="none" stroke="#364152" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="72" cy="70" r="10" fill="#262F3C"/>
+  <!-- Chosen glowing branch -->
+  <path d="M128 200 L128 134 C128 108 150 95 180 73" fill="none" stroke="#2DF5D6" stroke-width="18" stroke-linecap="round" filter="url(#e1_glow)"/>
+  <circle cx="184" cy="70" r="18" fill="#FFA133" filter="url(#e1_glow)"/>
+  <circle cx="184" cy="70" r="7.5" fill="#12161D"/>
+</svg>

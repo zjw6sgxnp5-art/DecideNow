@@ -1,0 +1,14 @@
+# macOS & Editor
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.vscode/
+.idea/
+
+# Build & Release Artifacts
+dist/
+*.dSYM/
+macos/.build/
+macos/.swiftpm/
+macos/Package.resolved

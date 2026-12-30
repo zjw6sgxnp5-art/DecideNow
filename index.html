@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="vfd">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DecideNow</title>
+  <meta name="description" content="每个选择，都在开启一个平行宇宙" />
+
+  <!-- iOS PWA Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DecideNow" />
+  <meta name="theme-color" id="meta-theme-color" content="#14181f" />
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Seamless Full-Bleed Top Toolbar -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 256 256" aria-hidden="true">
+          <rect width="256" height="256" rx="58" fill="#181e28" stroke="rgba(255,255,255,0.12)" stroke-width="6"/>
+          <path d="M128 200 L128 134 C128 108 106 95 76 73" fill="none" stroke="#3c4759" stroke-width="20" stroke-linecap="round"/>
+          <circle cx="72" cy="70" r="10" fill="#2a3342"/>
+          <path d="M128 200 L128 134 C128 108 150 95 180 73" fill="none" stroke="#2df5d6" stroke-width="20" stroke-linecap="round"/>
+          <circle cx="184" cy="70" r="19" fill="#ffa133"/>
+          <circle cx="184" cy="70" r="7.5" fill="#12161d"/>
+        </svg>
+        <span class="brand-title" id="brand-title">DecideNow</span>
+      </div>
+
+      <nav class="desk-tabs" aria-label="工具切换">
+        <button type="button" class="tab-btn is-active" data-tab="time">时光天意</button>
+        <button type="button" class="tab-btn" data-tab="coin">心动硬币</button>
+        <button type="button" class="tab-btn" data-tab="wheel">加权转盘</button>
+        <button type="button" class="tab-btn" data-tab="arena">直觉擂台</button>
+        <button type="button" class="tab-btn" data-tab="oracle">灵犀签筒</button>
+      </nav>
+
+      <div class="header-utils">
+        <button type="button" id="btn-theme-mode" class="util-btn" title="切换外观（自动 / 荧光 / 仪器）">
+          <span class="util-dot"></span><span id="theme-mode-label">自动</span>
+        </button>
+        <button type="button" id="btn-sound" class="util-btn" title="开关音效" aria-pressed="true">
+          <span id="sound-label">音效</span>
+        </button>
+        <button type="button" id="btn-open-offline" class="util-btn" title="离线自然随机法">离线法</button>
+        <button type="button" id="btn-open-history" class="util-btn mobile-only-flex" title="打开记录">
+          <span>记录</span>
+          <span class="badge mono" id="mobile-log-badge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Full-Bleed Split Workspace -->
+    <div class="workspace">
+      <!-- MAIN STAGE -->
+      <main class="main-pane" aria-label="主操作区">
+        <div class="universe-motto" aria-hidden="false">
+          <span class="motto-dot"></span>
+          <span>每个选择，都在开启一个平行宇宙</span>
+        </div>
+
+        <!-- ==================== 01 时光天意 ==================== -->
+        <section class="panel" data-panel="time" aria-label="时光天意">
+          <div class="panel-head">
+            <h1 class="panel-title">时光天意</h1>
+            <button type="button" id="time-blind-toggle" class="key sm-btn is-active">
+              <span class="mini-led"></span>
+              <span id="time-blind-label">盲定开</span>
+            </button>
+          </div>
+
+          <div class="screen time-screen">
+            <div class="screen-meta">
+              <span id="time-rule-label">分钟单双</span>
+              <span id="time-status-label">待定格</span>
+            </div>
+
+            <div class="time-display-row">
+              <div class="clock-readout mono" aria-live="polite">
+                <span class="digit" id="t-hh">??</span><span class="sep">:</span><span class="digit" id="t-mm">??</span><span class="sep">:</span><span class="digit" id="t-ss">??</span><span class="ms"><span class="ms-dot">.</span><span id="t-ms-head" class="ms-head">??</span><span id="t-ms-tail" class="ms-tail">?</span></span>
+              </div>
+              <div class="verdict-box" id="time-verdict-box">
+                <div class="verdict-sub">判定</div>
+                <div class="verdict-main" id="time-verdict">盲定遮罩</div>
+              </div>
+            </div>
+
+            <div class="ruler-wrap">
+              <div class="ruler-bars" id="time-ruler"></div>
+              <div class="ruler-ticks mono">
+                <span>00</span><span>15</span><span>30</span><span>45</span><span>59</span>
+              </div>
+            </div>
+
+            <div class="time-explain mono" id="time-explain">分钟单数选左，双数选右</div>
+          </div>
+
+          <div class="seg-control seg-4">
+            <button type="button" class="seg-btn rule-btn is-active" data-rule="minute">分钟单双</button>
+            <button type="button" class="seg-btn rule-btn" data-rule="second">秒数单双</button>
+            <button type="button" class="seg-btn rule-btn" data-rule="ms">毫秒尾数</button>
+            <button type="button" class="seg-btn rule-btn" data-rule="quadrant">秒四象限</button>
+          </div>
+
+          <div class="input-row">
+            <label class="field inset-field flex-1">
+              <span class="field-prefix">事件</span>
+              <input type="text" id="time-question" placeholder="选填，可直接定格" maxlength="40" />
+            </label>
+            <button type="button" id="time-save-fav" class="key sm-btn shrink-0" title="存为常用">+ 常用</button>
+          </div>
+
+          <div class="ab-swap-row" id="time-ab-inputs">
+            <label class="field inset-field">
+              <span class="field-prefix ok-text">单数</span>
+              <input type="text" id="time-opt-a" value="做" maxlength="16" />
+            </label>
+            <button type="button" id="btn-time-swap" class="key swap-btn" title="互换单数与双数">⇄</button>
+            <label class="field inset-field">
+              <span class="field-prefix warn-text">双数</span>
+              <input type="text" id="time-opt-b" value="不做" maxlength="16" />
+            </label>
+          </div>
+
+          <div class="grid-2 hidden" id="time-quad-inputs">
+            <label class="field inset-field">
+              <span class="field-prefix mono ok-text">00–14</span>
+              <input type="text" id="time-q0" value="方案一" maxlength="16" />
+            </label>
+            <label class="field inset-field">
+              <span class="field-prefix mono ok-text">15–29</span>
+              <input type="text" id="time-q1" value="方案二" maxlength="16" />
+            </label>
+            <label class="field inset-field">
+              <span class="field-prefix mono warn-text">30–44</span>
+              <input type="text" id="time-q2" value="方案三" maxlength="16" />
+            </label>
+            <label class="field inset-field">
+              <span class="field-prefix mono warn-text">45–59</span>
+              <input type="text" id="time-q3" value="方案四" maxlength="16" />
+            </label>
+          </div>
+
+          <div class="preset-grid" id="time-presets"></div>
+          <div class="fav-row" id="time-favs"></div>
+
+          <div class="result-banner hidden" id="time-feedback-bar" aria-live="polite">
+            <div class="result-main-col">
+              <span class="result-meta mono" id="time-feedback-meta">已定格</span>
+              <strong class="result-word" id="time-feedback-result">—</strong>
+            </div>
+            <div class="result-actions">
+              <button type="button" class="res-btn res-follow" id="time-mark-follow">✓ 听从</button>
+              <button type="button" class="res-btn res-regret" id="time-mark-regret">↺ 反悔</button>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="btn-time-freeze" class="cta flex-1">定格此刻</button>
+            <button type="button" id="btn-time-reset" class="key action-sec">重置</button>
+          </div>
+        </section>
+
+        <!-- ==================== 02 心动硬币 ==================== -->
+        <section class="panel hidden" data-panel="coin" aria-label="心动硬币">
+          <div class="panel-head">
+            <h1 class="panel-title">心动硬币</h1>
+            <span class="inset-pill mono" id="coin-prob-badge">50% / 50%</span>
+          </div>
+
+          <div class="coin-layout">
+            <div class="coin-stage inset-panel" id="coin-click-area">
+              <div class="coin-flight-zone">
+                <div class="coin-ripple" id="coin-ripple" aria-hidden="true"></div>
+                <div class="coin-shadow" id="coin-shadow" aria-hidden="true"></div>
+                <div class="coin-mover" id="coin-mover" title="点击硬币抛出">
+                  <div class="coin-3d" id="coin-3d">
+                    <div class="coin-rim" aria-hidden="true"></div>
+                    <div class="coin-face coin-front">
+                      <span class="coin-ring-inner"></span>
+                      <span class="coin-eng">正面</span>
+                      <span class="coin-zh">正</span>
+                      <span class="coin-sub" id="coin-front-label">做</span>
+                      <span class="coin-shine" aria-hidden="true"></span>
+                    </div>
+                    <div class="coin-face coin-back">
+                      <span class="coin-ring-inner"></span>
+                      <span class="coin-eng">反面</span>
+                      <span class="coin-zh">反</span>
+                      <span class="coin-sub" id="coin-back-label">不做</span>
+                      <span class="coin-shine" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hidden when idle; pops in only after coin lands -->
+              <div class="coin-result-card hidden" id="coin-status-card" aria-live="polite">
+                <span class="coin-res-meta mono" id="coin-result-meta">已落地</span>
+                <strong class="coin-res-main" id="coin-status">—</strong>
+              </div>
+            </div>
+
+            <div class="coin-controls">
+              <label class="field inset-field">
+                <span class="field-prefix">事件</span>
+                <input type="text" id="coin-question" placeholder="选填，可直接抛" maxlength="40" />
+              </label>
+
+              <div class="ab-swap-row">
+                <label class="field inset-field">
+                  <span class="field-prefix ok-text">正面</span>
+                  <input type="text" id="coin-heads-input" value="做" maxlength="16" />
+                </label>
+                <button type="button" id="btn-coin-swap" class="key swap-btn" title="互换正反面">⇄</button>
+                <label class="field inset-field">
+                  <span class="field-prefix warn-text">反面</span>
+                  <input type="text" id="coin-tails-input" value="不做" maxlength="16" />
+                </label>
+              </div>
+
+              <div class="grid-4" id="coin-presets"></div>
+
+              <div class="inset-panel slider-box">
+                <div class="slider-head">
+                  <span>正面权重</span>
+                  <div class="slider-right">
+                    <strong id="coin-prob-val" class="accent-text mono">50%</strong>
+                    <button type="button" id="coin-prob-reset" class="chip-btn xs-btn">重置</button>
+                  </div>
+                </div>
+                <input type="range" id="coin-slider" min="10" max="90" value="50" class="fader" />
+                <div class="slider-scale mono">
+                  <span>10%</span><span>50%</span><span>90%</span>
+                </div>
+              </div>
+
+              <button type="button" id="btn-coin-flip" class="cta w-full">抛硬币</button>
+
+              <div class="inset-panel gut-box" id="coin-gut-box">
+                <div class="gut-title">第一秒感受</div>
+                <div class="grid-2">
+                  <button type="button" class="res-btn res-follow gut-btn" id="coin-gut-follow" disabled>✓ 松了口气</button>
+                  <button type="button" class="res-btn res-regret gut-btn" id="coin-gut-regret" disabled>↺ 有点失落</button>
+                </div>
+                <div class="gut-msg hidden" id="coin-gut-msg"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Series Mode & Flip Trail Bar (fills vertical rhythm cleanly) -->
+          <div class="coin-bottom-bar inset-panel">
+            <div class="coin-series-col">
+              <div class="seg-control seg-3 seg-sm coin-mode-track" id="coin-mode-track">
+                <button type="button" class="seg-btn is-active" data-best="1">单次定胜</button>
+                <button type="button" class="seg-btn" data-best="3">三局两胜</button>
+                <button type="button" class="seg-btn" data-best="5">五局三胜</button>
+              </div>
+              <div class="coin-series-score hidden" id="coin-series-score">
+                <span class="score-side ok-text mono">正 <span id="coin-dots-h"></span></span>
+                <span class="score-sep mono" id="coin-series-banner">0 : 0</span>
+                <span class="score-side warn-text mono">反 <span id="coin-dots-t"></span></span>
+                <button type="button" class="chip-btn xs-btn" id="btn-coin-series-reset">重置局分</button>
+              </div>
+            </div>
+            <div class="coin-trail-col">
+              <div class="coin-trail-head">
+                <span class="mono" id="coin-trail-tally">正 0 · 反 0</span>
+                <button type="button" class="chip-btn xs-btn" id="btn-coin-trail-clear">清空轨迹</button>
+              </div>
+              <div class="coin-trail-dots" id="coin-trail-dots">
+                <span class="trail-empty">暂无抛币轨迹</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 03 加权转盘 ==================== -->
+        <section class="panel hidden" data-panel="wheel" aria-label="加权转盘">
+          <div class="panel-head">
+            <h1 class="panel-title">加权转盘</h1>
+            <label class="toggle-chip key sm-btn">
+              <input type="checkbox" id="wheel-no-repeat" />
+              <span>不放回</span>
+            </label>
+          </div>
+
+          <div class="wheel-templates" id="wheel-templates"></div>
+
+          <div class="wheel-layout">
+            <div class="wheel-stage inset-panel">
+              <div class="wheel-pointer" aria-hidden="true"></div>
+              <canvas id="wheel-canvas" width="340" height="340" aria-label="加权随机转盘"></canvas>
+              <!-- Hidden when idle; appears only when wheel lands -->
+              <div class="wheel-result hidden" id="wheel-result" aria-live="polite">—</div>
+              <div class="wheel-stage-actions">
+                <button type="button" id="btn-wheel-spin" class="cta flex-1">启动转盘</button>
+                <button type="button" id="btn-wheel-restore" class="key action-sec hidden">恢复</button>
+              </div>
+            </div>
+
+            <div class="wheel-editor">
+              <div class="wheel-add-row">
+                <input type="text" id="wheel-add-input" class="inset-input flex-1" placeholder="新选项（回车添加）" maxlength="18" />
+                <button type="button" id="btn-wheel-add" class="key sm-btn shrink-0">+ 添加</button>
+              </div>
+              <div class="wheel-items-head">
+                <span>选项</span>
+                <span id="wheel-count-label" class="mono">0 项</span>
+              </div>
+              <div class="wheel-items-list" id="wheel-items-list"></div>
+
+              <div class="result-banner hidden" id="wheel-feedback-bar" aria-live="polite">
+                <div class="result-main-col">
+                  <span class="result-meta mono" id="wheel-feedback-meta">已命中</span>
+                  <strong class="result-word" id="wheel-feedback-result">—</strong>
+                </div>
+                <div class="result-actions">
+                  <button type="button" class="res-btn res-follow" id="wheel-mark-follow">✓ 听从</button>
+                  <button type="button" class="res-btn res-regret" id="wheel-mark-regret">↺ 反悔</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 04 直觉擂台 ==================== -->
+        <section class="panel hidden" data-panel="arena" aria-label="直觉擂台">
+          <div class="panel-head">
+            <h1 class="panel-title">直觉擂台</h1>
+            <span class="inset-pill mono" id="arena-status-pill">待开赛</span>
+          </div>
+
+          <!-- Guided Setup Room -->
+          <div id="arena-setup" class="arena-view">
+            <div class="arena-steps inset-panel">
+              <span class="step-pill is-on">1 选定候选</span>
+              <span class="step-arrow">→</span>
+              <span class="step-pill">2 两两直觉 PK</span>
+              <span class="step-arrow">→</span>
+              <span class="step-pill">3 决出冠军</span>
+            </div>
+
+            <div class="arena-setup-grid">
+              <div class="arena-presets-col">
+                <div class="field-cap">点选模板填入右侧（可修改）</div>
+                <div class="arena-preset-cards" id="arena-quick-imports"></div>
+                <button type="button" id="btn-arena-quick-abcd" class="key sm-btn w-full">⚡ 四项盲开（甲 / 乙 / 丙 / 丁）</button>
+              </div>
+
+              <div class="arena-roster-col">
+                <label class="field inset-field">
+                  <span class="field-prefix">主题</span>
+                  <input type="text" id="arena-title" placeholder="选填，例如：今晚吃哪家" maxlength="30" />
+                </label>
+                <div class="arena-roster-head">
+                  <span class="field-cap">参赛名单（每行一项，3–16 项）</span>
+                  <div class="arena-roster-tools">
+                    <span class="inset-pill mono" id="arena-roster-count">6 项 · 共 5 场</span>
+                    <button type="button" id="btn-arena-clear" class="chip-btn xs-btn">清空</button>
+                  </div>
+                </div>
+                <textarea id="arena-textarea" class="inset-textarea flex-1" rows="9" placeholder="日式拉面&#10;广式烧腊饭&#10;牛肉面&#10;轻食沙拉"></textarea>
+                <button type="button" id="btn-arena-start" class="cta w-full">开启淘汰赛</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live PK Match Stage -->
+          <div id="arena-match" class="arena-view hidden">
+            <div class="arena-progress-wrap inset-panel">
+              <div class="arena-progress-meta mono">
+                <span id="arena-round-label">第 1 轮</span>
+                <span id="arena-match-label">1 / 3 场</span>
+              </div>
+              <div class="seg-bar" id="arena-progress-bars"></div>
+              <div class="arena-bye hidden" id="arena-bye-note"></div>
+            </div>
+
+            <div class="arena-vs-stage" id="arena-vs-stage">
+              <button type="button" class="vs-card vs-left" id="arena-card-a">
+                <span class="vs-stamp">晋级</span>
+                <span class="vs-tag">候选一</span>
+                <span class="vs-name" id="arena-name-a">选项一</span>
+                <span class="vs-hint">← 直觉选它</span>
+              </button>
+              <div class="vs-badge" id="arena-vs-badge">对决</div>
+              <button type="button" class="vs-card vs-right" id="arena-card-b">
+                <span class="vs-stamp">晋级</span>
+                <span class="vs-tag">候选二</span>
+                <span class="vs-name" id="arena-name-b">选项二</span>
+                <span class="vs-hint">直觉选它 →</span>
+              </button>
+            </div>
+
+            <div class="arena-bracket-bar inset-panel">
+              <span class="arena-bracket-label">已晋级</span>
+              <div class="arena-bracket-chips" id="arena-bracket-chips">
+                <span class="trail-empty">本轮尚无晋级选手</span>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="btn-arena-random" class="cta flex-1">随机裁判</button>
+              <button type="button" id="btn-arena-undo" class="key action-sec" disabled>撤回</button>
+              <button type="button" id="btn-arena-abort" class="key action-sec">重设</button>
+            </div>
+          </div>
+
+          <!-- Champion Podium -->
+          <div id="arena-champion" class="arena-view hidden">
+            <div class="screen champion-screen">
+              <div class="champ-kicker">最终胜出</div>
+              <div class="champ-name" id="arena-champ-name">—</div>
+              <div class="champ-meta mono" id="arena-champ-meta">0 场胜出</div>
+            </div>
+            <div class="inset-panel champ-log" id="arena-match-log"></div>
+            <div class="result-banner hidden" id="arena-feedback-bar" aria-live="polite">
+              <div class="result-main-col">
+                <span class="result-meta mono" id="arena-feedback-meta">冠军已定</span>
+                <strong class="result-word" id="arena-feedback-result">—</strong>
+              </div>
+              <div class="result-actions">
+                <button type="button" class="res-btn res-follow" id="arena-mark-follow">✓ 听从</button>
+                <button type="button" class="res-btn res-regret" id="arena-mark-regret">↺ 反悔</button>
+              </div>
+            </div>
+            <div class="action-row">
+              <button type="button" id="btn-arena-replay" class="cta flex-1">再战一轮</button>
+              <button type="button" id="btn-arena-new" class="key action-sec">重设</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 05 灵犀签筒 ==================== -->
+        <section class="panel hidden" data-panel="oracle" aria-label="灵犀签筒">
+          <div class="panel-head">
+            <h1 class="panel-title">灵犀签筒</h1>
+            <div class="seg-control seg-2 deck-switch">
+              <button type="button" class="seg-btn is-active" data-deck="work">职场签</button>
+              <button type="button" class="seg-btn" data-deck="life">生活签</button>
+            </div>
+          </div>
+
+          <div class="oracle-layout">
+            <!-- Left: Interactive Physical Fortune Tube -->
+            <div class="tube-stage inset-panel">
+              <div class="tube-wrap" id="oracle-tube-btn" role="button" tabindex="0" title="点击摇签">
+                <div class="tube-glow" aria-hidden="true"></div>
+                <div class="tube-assembly" id="oracle-tube">
+                  <div class="tube-sticks" id="oracle-sticks" aria-hidden="true">
+                    <span class="stick s1"></span>
+                    <span class="stick s2"></span>
+                    <span class="stick s3"></span>
+                    <span class="stick s4 is-hero"></span>
+                    <span class="stick s5"></span>
+                    <span class="stick s6"></span>
+                    <span class="stick s7"></span>
+                  </div>
+                  <div class="tube-rim"></div>
+                  <div class="tube-body">
+                    <span class="tube-band"></span>
+                    <span class="tube-emblem">灵犀</span>
+                    <span class="tube-band"></span>
+                  </div>
+                  <div class="tube-base"></div>
+                </div>
+              </div>
+
+              <label class="field inset-field w-full">
+                <span class="field-prefix">默念</span>
+                <input type="text" id="oracle-question" placeholder="选填，可直接摇签" maxlength="50" />
+              </label>
+
+              <button type="button" id="btn-oracle-draw" class="cta hold-btn w-full">
+                <span class="hold-fill" id="oracle-hold-fill" aria-hidden="true"></span>
+                <span class="hold-text" id="oracle-btn-text">摇签</span>
+              </button>
+            </div>
+
+            <!-- Right: 3D Flip Fortune Card + Drawn Tray -->
+            <div class="oracle-right">
+              <div class="screen oracle-screen" id="oracle-screen">
+                <div class="oracle-code mono" id="oracle-code">职场签 · 28</div>
+                <div class="oracle-title" id="oracle-title">点击签筒或摇签</div>
+                <div class="oracle-advice hidden" id="oracle-advice"></div>
+                <div class="oracle-screen-actions">
+                  <button type="button" id="btn-oracle-copy" class="chip-btn xs-btn hidden">复制签文</button>
+                </div>
+              </div>
+
+              <div class="oracle-tray inset-panel">
+                <div class="oracle-tray-head">
+                  <span class="field-cap">已抽签架</span>
+                  <span class="mono tray-count" id="oracle-tray-count">0 / 4</span>
+                </div>
+                <div class="oracle-tray-grid" id="oracle-tray-grid">
+                  <span class="trail-empty">摇签后将保留最近 4 支签文供回看</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- RIGHT INTEGRATED SIDEBAR -->
+      <div class="drawer-backdrop" id="history-backdrop"></div>
+      <aside class="sidebar" id="history-drawer" aria-label="统计与记录">
+        <div class="drawer-mobile-head">
+          <span class="bold">统计与记录</span>
+          <button type="button" id="btn-close-history" class="key sm-btn">关闭 ×</button>
+        </div>
+
+        <section class="side-section">
+          <div class="rack-head">
+            <span class="side-title">决策统计</span>
+            <span class="mono side-count" id="stat-total">0 次</span>
+          </div>
+          <div class="meter-block">
+            <div class="meter-meta">
+              <span>听从</span>
+              <strong class="ok-text mono" id="stat-follow-pct">0%</strong>
+            </div>
+            <div class="seg-bar seg-16" id="meter-follow"></div>
+          </div>
+          <div class="meter-block">
+            <div class="meter-meta">
+              <span>反悔</span>
+              <strong class="warn-text mono" id="stat-regret-pct">0%</strong>
+            </div>
+            <div class="seg-bar seg-16" id="meter-regret"></div>
+          </div>
+        </section>
+
+        <section class="side-section side-history">
+          <div class="rack-head">
+            <span class="side-title">记录</span>
+            <button type="button" id="btn-clear-history" class="chip-btn xs-btn">清空</button>
+          </div>
+          <div class="seg-control seg-3 seg-sm" id="history-filters">
+            <button type="button" class="seg-btn is-active" data-filter="all">全部</button>
+            <button type="button" class="seg-btn" data-filter="followed">听从</button>
+            <button type="button" class="seg-btn" data-filter="regretted">反悔</button>
+          </div>
+          <div class="history-list" id="history-list"></div>
+        </section>
+
+        <section class="side-section">
+          <div class="rack-head">
+            <span class="side-title">离线随机</span>
+            <button type="button" id="btn-open-offline-2" class="chip-btn xs-btn">全部 →</button>
+          </div>
+          <div class="grid-2" id="offline-quick-chips"></div>
+          <div class="tip-readout inset-panel" id="offline-quick-tip">点选查看规则</div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Mobile Fixed Bottom Dock -->
+  <nav class="mobile-dock" aria-label="移动端工具导航">
+    <button type="button" class="dock-btn is-active" data-tab="time">
+      <span class="dock-glyph">时</span>
+      <span class="dock-label">时光</span>
+    </button>
+    <button type="button" class="dock-btn" data-tab="coin">
+      <span class="dock-glyph">币</span>
+      <span class="dock-label">硬币</span>
+    </button>
+    <button type="button" class="dock-btn" data-tab="wheel">
+      <span class="dock-glyph">盘</span>
+      <span class="dock-label">转盘</span>
+    </button>
+    <button type="button" class="dock-btn" data-tab="arena">
+      <span class="dock-glyph">擂</span>
+      <span class="dock-label">擂台</span>
+    </button>
+    <button type="button" class="dock-btn" data-tab="oracle">
+      <span class="dock-glyph">签</span>
+      <span class="dock-label">签筒</span>
+    </button>
+  </nav>
+
+  <!-- Offline Natural Randomness Modal -->
+  <div class="modal-overlay hidden" id="offline-modal" role="dialog" aria-modal="true" aria-labelledby="offline-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="offline-modal-title" class="bold">离线自然随机法</h2>
+        <button type="button" id="btn-close-offline" class="key sm-btn">关闭 ×</button>
+      </div>
+      <div class="offline-grid" id="offline-modal-grid"></div>
+      <div class="inset-panel ios-guide">
+        <div class="ios-guide-title bold">苹果手机主屏安装</div>
+        <ol class="ios-guide-list">
+          <li>部署到任意免费静态托管后，用手机自带浏览器打开。</li>
+          <li>点「分享」→「<strong>添加到主屏幕</strong>」，全屏离线可用。</li>
+          <li>快捷指令打开网址加 <code>#time</code> / <code>#coin</code> / <code>#wheel</code> 可直达模块。</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/sound.js"></script>
+  <script defer src="js/time-oracle.js"></script>
+  <script defer src="js/coin-flip.js"></script>
+  <script defer src="js/wheel.js"></script>
+  <script defer src="js/arena.js"></script>
+  <script defer src="js/oracle-book.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
