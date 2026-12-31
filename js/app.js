@@ -232,9 +232,33 @@ window.ChoiceCalc = window.ChoiceCalc || {};
   function initServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-    if (location.protocol === 'https:' || isLocal) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if (location.protocol !== 'https:' && !isLocal) return;
+
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let updateNotified = false;
+    const elUpdateBtn = document.getElementById('btn-app-update');
+
+    if (elUpdateBtn) {
+      elUpdateBtn.addEventListener('click', () => {
+        window.ChoiceCalc.Sound.click();
+        window.location.reload();
+      });
     }
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || updateNotified) return;
+      updateNotified = true;
+      if (elUpdateBtn) elUpdateBtn.classList.remove('hidden');
+      toast('新版本已就绪，点击右上角「更新」刷新');
+    });
+
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          reg.update().catch(() => {});
+        }
+      });
+    }).catch(() => {});
   }
 
   window.ChoiceCalc.App = {

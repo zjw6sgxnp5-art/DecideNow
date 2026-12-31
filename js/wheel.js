@@ -23,6 +23,8 @@ window.ChoiceCalc = window.ChoiceCalc || {};
       const elFeedback = document.getElementById('wheel-feedback-bar');
       const elFeedbackMeta = document.getElementById('wheel-feedback-meta');
       const elFeedbackResult = document.getElementById('wheel-feedback-result');
+      const elBatchModal = document.getElementById('wheel-batch-modal');
+      const elBatchTextarea = document.getElementById('wheel-batch-textarea');
       let lastWheelHistoryId = null;
 
       const savedState = Store.getState();
@@ -409,6 +411,90 @@ window.ChoiceCalc = window.ChoiceCalc || {};
         Store.updateHistoryStatus(lastWheelHistoryId, 'regretted');
         elFeedback.classList.add('hidden');
         App.toast('已标记为「反悔改选」—— 心诚率记录 +1');
+      });
+
+      function closeBatchModal() {
+        elBatchModal.classList.add('hidden');
+      }
+
+      document.getElementById('btn-wheel-batch').addEventListener('click', () => {
+        if (isSpinning) return;
+        Sound.click();
+        elBatchTextarea.value = items.map((it) => (it.weight === 2 ? it.name : it.name + '*' + it.weight)).join('\n');
+        elBatchModal.classList.remove('hidden');
+        elBatchTextarea.focus();
+      });
+
+      document.getElementById('btn-close-wheel-batch').addEventListener('click', () => {
+        Sound.click();
+        closeBatchModal();
+      });
+
+      elBatchModal.addEventListener('click', (e) => {
+        if (e.target === elBatchModal) closeBatchModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !elBatchModal.classList.contains('hidden')) {
+          closeBatchModal();
+        }
+      });
+
+      document.getElementById('btn-wheel-batch-clear').addEventListener('click', () => {
+        Sound.click();
+        elBatchTextarea.value = '';
+        elBatchTextarea.focus();
+      });
+
+      document.getElementById('btn-wheel-batch-apply').addEventListener('click', () => {
+        if (isSpinning) return;
+        const lines = elBatchTextarea.value.split('\n').map((s) => s.trim()).filter(Boolean);
+        const seen = new Set();
+        const parsed = [];
+        for (const raw of lines) {
+          let name = raw;
+          let weight = 2;
+          const m = raw.match(/^(.*?)[*×]\s*([1-5])$/);
+          if (m && m[1].trim()) {
+            name = m[1].trim();
+            weight = Number(m[2]);
+          }
+          if (!name || seen.has(name)) continue;
+          seen.add(name);
+          parsed.push({ name: name.slice(0, 18), weight, removed: false });
+          if (parsed.length >= 16) break;
+        }
+        if (parsed.length < 2) {
+          App.toast('请至少输入 2 个不同的选项');
+          return;
+        }
+        Sound.reveal();
+        items = parsed;
+        currentRotation = 0;
+        elResult.classList.add('hidden');
+        elResult.textContent = '—';
+        elFeedback.classList.add('hidden');
+        persistAndRender(true);
+        closeBatchModal();
+        App.toast('已更新 ' + items.length + ' 个转盘选项');
+      });
+
+      document.getElementById('btn-wheel-to-arena').addEventListener('click', () => {
+        if (isSpinning) return;
+        const activeNames = getActiveItems().map((it) => it.name);
+        if (activeNames.length < 3) {
+          App.toast('直觉擂台至少需要 3 个启用选项');
+          return;
+        }
+        Sound.click();
+        const tplName = activeTemplateId === 'custom'
+          ? '我的转盘名单'
+          : (DATA.WHEEL_TEMPLATES.find((t) => t.id === activeTemplateId) || { name: '转盘名单' }).name;
+        if (window.ChoiceCalc.Arena && typeof window.ChoiceCalc.Arena.loadExternalRoster === 'function') {
+          window.ChoiceCalc.Arena.loadExternalRoster(tplName, activeNames);
+          App.switchTab('arena');
+          App.toast('已将 ' + activeNames.length + ' 项送入直觉擂台');
+        }
       });
 
       renderTemplates();

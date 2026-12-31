@@ -61,9 +61,6 @@ window.ChoiceCalc = window.ChoiceCalc || {};
       lastTick = now;
       tone(820, 0.024, 'square', 0.025, 420);
     },
-    dice() {
-      tone(280 + Math.random() * 140, 0.055, 'triangle', 0.06, 160);
-    },
     reveal() {
       tone(523.25, 0.18, 'triangle', 0.065);
       tone(659.25, 0.24, 'triangle', 0.06, null, 0.08);

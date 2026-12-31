@@ -9,9 +9,24 @@
   <!-- iOS PWA Meta -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="DecideNow" />
   <meta name="theme-color" id="meta-theme-color" content="#14181f" />
+  <script>
+    (function () {
+      try {
+        var mode = JSON.parse(localStorage.getItem('choice_calc_v2_themeMode') || '"auto"');
+        var isMobile = location.protocol !== 'choicecalc:' && (
+          /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || '') ||
+          (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.matchMedia('(hover: none)').matches)
+        );
+        var theme = (mode === 'vfd' || mode === 'te') ? mode : (isMobile ? 'te' : 'vfd');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', theme === 'vfd' ? '#151920' : '#ECEBE6');
+      } catch (_) {}
+    })();
+  </script>
 
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
@@ -46,6 +61,9 @@
       </nav>
 
       <div class="header-utils">
+        <button type="button" id="btn-app-update" class="util-btn update-btn hidden" title="刷新应用获取最新版本">
+          <span class="util-dot"></span><span>更新</span>
+        </button>
         <button type="button" id="btn-theme-mode" class="util-btn" title="切换外观（自动 / 荧光 / 仪器）">
           <span class="util-dot"></span><span id="theme-mode-label">自动</span>
         </button>
@@ -315,8 +333,11 @@
                 <button type="button" id="btn-wheel-add" class="key sm-btn shrink-0">+ 添加</button>
               </div>
               <div class="wheel-items-head">
-                <span>选项</span>
-                <span id="wheel-count-label" class="mono">0 项</span>
+                <span>选项 <span id="wheel-count-label" class="mono">0 项</span></span>
+                <div class="wheel-head-actions">
+                  <button type="button" id="btn-wheel-batch" class="chip-btn xs-btn">批量编辑</button>
+                  <button type="button" id="btn-wheel-to-arena" class="chip-btn xs-btn">送去擂台 →</button>
+                </div>
               </div>
               <div class="wheel-items-list" id="wheel-items-list"></div>
 
@@ -606,6 +627,22 @@
           <li>点「分享」→「<strong>添加到主屏幕</strong>」，全屏离线可用。</li>
           <li>快捷指令打开网址加 <code>#time</code> / <code>#coin</code> / <code>#wheel</code> 可直达模块。</li>
         </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wheel Batch Edit Modal -->
+  <div class="modal-overlay hidden" id="wheel-batch-modal" role="dialog" aria-modal="true" aria-labelledby="wheel-batch-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="wheel-batch-title" class="bold">批量编辑转盘选项</h2>
+        <button type="button" id="btn-close-wheel-batch" class="key sm-btn">关闭 ×</button>
+      </div>
+      <div class="field-cap">每行一项（2–16 项），可在末尾加 <code>*权重</code>（1–5），例如：<code>日式拉面*3</code></div>
+      <textarea id="wheel-batch-textarea" class="inset-textarea" rows="9" placeholder="日式拉面*2&#10;烧腊饭*3&#10;牛肉面"></textarea>
+      <div class="action-row">
+        <button type="button" id="btn-wheel-batch-apply" class="cta flex-1">应用到转盘</button>
+        <button type="button" id="btn-wheel-batch-clear" class="key action-sec">清空</button>
       </div>
     </div>
   </div>

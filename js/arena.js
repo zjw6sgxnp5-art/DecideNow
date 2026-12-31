@@ -1,6 +1,8 @@
 window.ChoiceCalc = window.ChoiceCalc || {};
 
 window.ChoiceCalc.Arena = {
+  loadExternalRoster() {},
+
   init() {
     const { DATA, Store, Sound, App } = window.ChoiceCalc;
 
@@ -377,6 +379,18 @@ window.ChoiceCalc.Arena = {
         undoLastMatch();
       }
     });
+
+    window.ChoiceCalc.Arena.loadExternalRoster = function (title, names) {
+      if (!Array.isArray(names) || !names.length) return;
+      isAnimating = false;
+      elFeedback.classList.add('hidden');
+      elPill.textContent = '待开赛';
+      showView('setup');
+      elTitle.value = (title || '').trim();
+      elTextarea.value = names.slice(0, 16).join('\n');
+      elImports.querySelectorAll('[data-tid]').forEach((b) => b.classList.remove('is-active'));
+      updateRosterCount();
+    };
 
     elTextarea.value = '日式拉面\n广式烧腊饭\n牛肉面\n轻食沙拉\n咖喱蛋包饭\n饺子/馄饨';
     updateRosterCount();

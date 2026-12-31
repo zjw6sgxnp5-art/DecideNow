@@ -1,13 +1,10 @@
-const CACHE_NAME = 'decidenow-v10';
+const CACHE_NAME = 'decidenow-v11';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './manifest.webmanifest',
   './icons/icon.svg',
-  './icons/apple-touch-icon.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
   './js/data.js',
   './js/store.js',
   './js/sound.js',
@@ -41,17 +38,35 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Cache-First + Stale-While-Revalidate:
+// Opens instantaneously from local cache on iPhone (0ms network wait),
+// while silently refreshing cached assets in the background.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
+
   event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response && response.status === 200 && response.type === 'basic') {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(event.request);
+      const networkFetch = fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            cache.put(event.request, response.clone());
+          }
+          return response;
+        })
+        .catch(() => {
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') return cache.match('./index.html');
+          return Response.error();
+        });
+
+      if (cached) {
+        event.waitUntil(networkFetch);
+        return cached;
+      }
+      return networkFetch;
+    })
   );
 });
